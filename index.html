@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Timestamp Image Editor</title>
+    <meta name="description"
+        content="Tool untuk menambahkan dan mengedit timestamp pada gambar dengan fitur lengkap." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                </div>
+                <span>TimestampEditor</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn-icon" id="btnBatchMode" title="Batch Mode">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                    </svg>
+                </button>
+                <button class="btn-icon" id="btnHelp" title="Bantuan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-layout">
+        <!-- Left Panel -->
+        <aside class="panel panel-left">
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Upload Gambar
+                </h3>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
+                            <path d="M12 12v9" />
+                            <path d="m16 16-4-4-4 4" />
+                        </svg>
+                    </div>
+                    <p class="upload-text">Drag & drop gambar di sini</p>
+                    <p class="upload-sub">atau klik untuk memilih file</p>
+                    <p class="upload-formats">JPG, PNG, WEBP, BMP</p>
+                    <input type="file" id="fileInput" accept="image/*" multiple hidden />
+                </div>
+
+                <!-- Batch image list -->
+                <div class="batch-list" id="batchList" style="display:none">
+                    <div class="batch-header">
+                        <span>Daftar Gambar</span>
+                        <button class="btn-text" id="btnClearAll">Hapus Semua</button>
+                    </div>
+                    <div class="batch-items" id="batchItems"></div>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <polyline points="12 6 12 12 16 14" />
+                    </svg>
+                    Pengaturan Timestamp
+                </h3>
+
+                <div class="form-group">
+                    <label class="form-label">Format Tanggal & Waktu</label>
+                    <select class="form-select" id="tsFormat">
+                        <option value="DD/MM/YYYY HH:mm:ss">DD/MM/YYYY HH:mm:ss</option>
+                        <option value="YYYY-MM-DD HH:mm:ss">YYYY-MM-DD HH:mm:ss</option>
+                        <option value="MM/DD/YYYY HH:mm:ss">MM/DD/YYYY HH:mm:ss</option>
+                        <option value="DD MMM YYYY HH:mm">DD MMM YYYY HH:mm</option>
+                        <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+                        <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <input type="text" class="form-input mt-2" id="customFormat" placeholder="e.g. DD/MM/YYYY HH:mm:ss"
+                        style="display:none" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Sumber Waktu</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="tsSource" value="now" checked />
+                            <span class="radio-btn"></span>
+                            Waktu Sekarang
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tsSource" value="custom" />
+                            <span class="radio-btn"></span>
+                            Waktu Custom
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="tsSource" value="exif" />
+                            <span class="radio-btn"></span>
+                            Dari EXIF
+                        </label>
+                    </div>
+                    <input type="datetime-local" class="form-input mt-2" id="customDateTime" style="display:none" />
+                </div>
+
+                <div class="toggle-group">
+                    <label class="toggle-label">
+                        <span>Tampilkan Detik</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="showSeconds" checked />
+                            <span class="toggle-track"></span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    Informasi Lokasi
+                </h3>
+
+                <div class="loc-preview" id="locPreview">
+                    <div class="loc-line" id="locLine1">26/02/2026 14:37:44</div>
+                    <div class="loc-line loc-dim" id="locLine2">Jl. —</div>
+                    <div class="loc-line loc-dim" id="locLine3">Kec. —, Kab. —</div>
+                    <div class="loc-line loc-dim" id="locLine4">Provinsi —</div>
+                </div>
+
+                <div class="form-group mt-3">
+                    <label class="form-label">🏠 Jalan</label>
+                    <input type="text" class="form-input" id="lokasiJalan" placeholder="Jl. Merdeka No. 1" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🏘️ Kecamatan</label>
+                    <input type="text" class="form-input" id="lokasiKec" placeholder="Kec. Gambir" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🏙️ Kabupaten / Kota</label>
+                    <input type="text" class="form-input" id="lokasiKab" placeholder="Kab. Jombang" />
+                </div>
+                <div class="form-group">
+                    <label class="form-label">🗺️ Provinsi</label>
+                    <input type="text" class="form-input" id="lokasiProv" placeholder="Provinsi Jawa Timur" />
+                </div>
+
+                <div class="toggle-group mt-2">
+                    <label class="toggle-label">
+                        <span>Tampilkan Lokasi di Gambar</span>
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="showLokasi" checked />
+                            <span class="toggle-track"></span>
+                        </div>
+                    </label>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                    </svg>
+                    Tampilan Timestamp
+                </h3>
+
+                <div class="form-group">
+                    <label class="form-label">Font</label>
+                    <select class="form-select" id="fontFamily">
+                        <option value="Arial">Arial</option>
+                        <option value="'Courier New'">Courier New</option>
+                        <option value="'Times New Roman'">Times New Roman</option>
+                        <option value="Verdana">Verdana</option>
+                        <option value="'JetBrains Mono'">JetBrains Mono</option>
+                        <option value="'Segoe UI'">Segoe UI</option>
+                    </select>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Ukuran Font</label>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="fontSize" value="24" min="8" max="200" />
+                            <span class="unit">px</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bold</label>
+                        <div class="toggle-switch mt-1">
+                            <input type="checkbox" id="fontBold" checked />
+                            <span class="toggle-track"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Warna Teks</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" id="fontColor" value="#ffffff" />
+                            <input type="text" class="form-input" id="fontColorHex" value="#ffffff" maxlength="7" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Opacity Teks</label>
+                        <input type="range" class="range-input" id="fontOpacity" min="10" max="100" value="100" />
+                        <span class="range-value" id="fontOpacityVal">100%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Latar Belakang</label>
+                    <select class="form-select" id="bgStyle">
+                        <option value="none">Tanpa Latar</option>
+                        <option value="solid" selected>Solid</option>
+                        <option value="gradient">Gradient Gelap</option>
+                        <option value="blur">Frosted Glass</option>
+                    </select>
+                </div>
+
+                <div class="form-row" id="bgColorRow">
+                    <div class="form-group">
+                        <label class="form-label">Warna Latar</label>
+                        <div class="color-picker-wrapper">
+                            <input type="color" id="bgColor" value="#000000" />
+                            <input type="text" class="form-input" id="bgColorHex" value="#000000" maxlength="7" />
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Opacity Latar</label>
+                        <input type="range" class="range-input" id="bgOpacity" min="0" max="100" value="60" />
+                        <span class="range-value" id="bgOpacityVal">60%</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Padding</label>
+                    <div class="form-row">
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="paddingH" value="12" min="0" max="100" />
+                            <span class="unit">H</span>
+                        </div>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="paddingV" value="8" min="0" max="100" />
+                            <span class="unit">V</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Border Radius</label>
+                    <input type="range" class="range-input" id="borderRadius" min="0" max="30" value="4" />
+                    <span class="range-value" id="borderRadiusVal">4px</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Border</label>
+                    <div class="toggle-group">
+                        <label class="toggle-label">
+                            <span>Tampilkan Border</span>
+                            <div class="toggle-switch">
+                                <input type="checkbox" id="showBorder" />
+                                <span class="toggle-track"></span>
+                            </div>
+                        </label>
+                    </div>
+                    <div id="borderOptions" style="display:none">
+                        <div class="form-row mt-2">
+                            <div class="form-group">
+                                <label class="form-label">Warna Border</label>
+                                <input type="color" id="borderColor" value="#ffffff" />
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Tebal</label>
+                                <input type="number" class="form-input" id="borderWidth" value="1" min="1" max="10" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 3l14 9-14 9V3z" />
+                    </svg>
+                    Posisi
+                </h3>
+
+                <div class="position-grid" id="positionGrid">
+                    <button class="pos-btn" data-pos="top-left">↖</button>
+                    <button class="pos-btn" data-pos="top-center">↑</button>
+                    <button class="pos-btn" data-pos="top-right">↗</button>
+                    <button class="pos-btn" data-pos="middle-left">←</button>
+                    <button class="pos-btn" data-pos="middle-center">⊕</button>
+                    <button class="pos-btn" data-pos="middle-right">→</button>
+                    <button class="pos-btn active" data-pos="bottom-left">↙</button>
+                    <button class="pos-btn" data-pos="bottom-center">↓</button>
+                    <button class="pos-btn" data-pos="bottom-right">↘</button>
+                </div>
+
+                <div class="form-row mt-3">
+                    <div class="form-group">
+                        <label class="form-label">Offset X</label>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="offsetX" value="10" />
+                            <span class="unit">px</span>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Offset Y</label>
+                        <div class="input-with-unit">
+                            <input type="number" class="form-input" id="offsetY" value="10" />
+                            <span class="unit">px</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mt-2">
+                    <label class="form-label">Rotasi</label>
+                    <input type="range" class="range-input" id="rotation" min="-180" max="180" value="0" />
+                    <span class="range-value" id="rotationVal">0°</span>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                        <path d="M15.5 2.5a2.121 2.121 0 0 1 3 3L12 12l-4 1 1-4 6.5-6.5z" />
+                    </svg>
+                    Preset
+                </h3>
+                <div class="preset-grid">
+                    <button class="preset-btn" data-preset="cctv">📷 CCTV</button>
+                    <button class="preset-btn" data-preset="watermark">💧 Watermark</button>
+                    <button class="preset-btn" data-preset="official">📋 Official</button>
+                    <button class="preset-btn" data-preset="minimal">✨ Minimal</button>
+                </div>
+            </section>
+        </aside>
+
+        <!-- Center Canvas -->
+        <div class="canvas-area">
+            <div class="canvas-toolbar">
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="btnZoomIn" title="Zoom In">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            <line x1="11" y1="8" x2="11" y2="14" />
+                            <line x1="8" y1="11" x2="14" y2="11" />
+                        </svg>
+                    </button>
+                    <span class="zoom-level" id="zoomLevel">100%</span>
+                    <button class="tool-btn" id="btnZoomOut" title="Zoom Out">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                            <line x1="8" y1="11" x2="14" y2="11" />
+                        </svg>
+                    </button>
+                    <button class="tool-btn" id="btnFit" title="Fit to Screen">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn" id="btnUndo" title="Undo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="9 14 4 9 9 4" />
+                            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+                        </svg>
+                    </button>
+                    <button class="tool-btn" id="btnRedo" title="Redo">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="15 14 20 9 15 4" />
+                            <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="toolbar-group">
+                    <button class="tool-btn active" id="btnDragMode" title="Drag Mode">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="image-info" id="imageInfo"></div>
+            </div>
+
+            <div class="canvas-viewport" id="canvasViewport">
+                <div class="canvas-placeholder" id="canvasPlaceholder">
+                    <div class="placeholder-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                            <circle cx="8.5" cy="8.5" r="1.5" />
+                            <polyline points="21 15 16 10 5 21" />
+                        </svg>
+                    </div>
+                    <p>Unggah gambar untuk mulai</p>
+                    <span>Drag & drop atau gunakan tombol upload</span>
+                </div>
+                <div class="canvas-wrapper" id="canvasWrapper" style="display:none">
+                    <canvas id="mainCanvas"></canvas>
+                    <div class="timestamp-overlay" id="timestampOverlay" style="display:none"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel -->
+        <aside class="panel panel-right">
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Export
+                </h3>
+
+                <div class="form-group">
+                    <label class="form-label">Format Output</label>
+                    <select class="form-select" id="outputFormat">
+                        <option value="jpeg" selected>JPEG</option>
+                        <option value="png">PNG</option>
+                        <option value="webp">WebP</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="qualityGroup">
+                    <label class="form-label">Kualitas: <span id="qualityVal">92</span>%</label>
+                    <input type="range" class="range-input" id="quality" min="10" max="100" value="92" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nama File</label>
+                    <input type="text" class="form-input" id="outputName" placeholder="timestamp_image" />
+                </div>
+
+                <button class="btn-primary btn-full" id="btnDownload" disabled>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download Gambar
+                </button>
+
+                <button class="btn-secondary btn-full mt-2" id="btnDownloadAll" disabled style="display:none">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="7 10 12 15 17 10" />
+                        <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    Download Semua (ZIP)
+                </button>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 13a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7z" />
+                        <path d="M8 21h8M12 17v4" />
+                    </svg>
+                    Preview Timestamp
+                </h3>
+                <div class="preview-box" id="previewBox">
+                    <span class="preview-text" id="previewText">26/02/2026 14:27:04</span>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                    </svg>
+                    Info Gambar
+                </h3>
+                <div class="info-card" id="imgInfo">
+                    <div class="info-row"><span>Status</span><span class="info-val">Belum ada gambar</span></div>
+                </div>
+            </section>
+
+            <section class="panel-section">
+                <h3 class="section-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                    </svg>
+                    Simpan Pengaturan
+                </h3>
+                <div class="form-row">
+                    <button class="btn-secondary btn-full" id="btnSavePreset">💾 Simpan</button>
+                    <button class="btn-secondary btn-full" id="btnLoadPreset">📂 Muat</button>
+                </div>
+                <button class="btn-text btn-full mt-2" id="btnReset">↺ Reset ke Default</button>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Live Clock -->
+    <div class="live-clock" id="liveClock">
+        <div class="clock-dot"></div>
+        <span id="clockDisplay">--:--:--</span>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal" style="display:none">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>Panduan Penggunaan</h3>
+                <button class="modal-close" id="closeHelp">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-step">
+                    <div class="step-num">1</div>
+                    <div><strong>Upload Gambar</strong><br>Drag & drop gambar atau klik area upload. Bisa upload banyak
+                        gambar sekaligus.</div>
+                </div>
+                <div class="help-step">
+                    <div class="step-num">2</div>
+                    <div><strong>Atur Timestamp</strong><br>Pilih format, sumber waktu, dan teks tambahan yang ingin
+                        ditampilkan.</div>
+                </div>
+                <div class="help-step">
+                    <div class="step-num">3</div>
+                    <div><strong>Kustomisasi Tampilan</strong><br>Sesuaikan font, warna, latar belakang, posisi, dan
+                        ukuran timestamp.</div>
+                </div>
+                <div class="help-step">
+                    <div class="step-num">4</div>
+                    <div><strong>Download</strong><br>Pilih format output (JPEG/PNG/WebP) dan download gambar hasil.
+                    </div>
+                </div>
+                <div class="help-tip">
+                    💡 <strong>Tips:</strong> Gunakan Preset untuk pengaturan cepat (CCTV, Watermark, Official, Minimal)
+                </div>
+                <div class="help-tip">
+                    🖱️ <strong>Drag:</strong> Geser timestamp langsung di kanvas dengan klik dan tahan
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
